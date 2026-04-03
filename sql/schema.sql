@@ -1,8 +1,8 @@
 CREATE TABLE IF NOT EXISTS admins (
   id BIGSERIAL PRIMARY KEY,
   name TEXT,
-  email TEXT NOT NULL UNIQUE,
-  api_token TEXT NOT NULL UNIQUE,
+  email TEXT UNIQUE,
+  api_token TEXT UNIQUE,
   role TEXT NOT NULL DEFAULT 'admin',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -10,9 +10,11 @@ CREATE TABLE IF NOT EXISTS admins (
 CREATE TABLE IF NOT EXISTS import_batches (
   id TEXT PRIMARY KEY,
   filename TEXT NOT NULL,
+  saved_path TEXT NOT NULL DEFAULT '',
   headings JSONB NOT NULL,
   normalized_map JSONB NOT NULL,
   row_count INTEGER NOT NULL,
+  is_current BOOLEAN NOT NULL DEFAULT FALSE,
   uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -28,6 +30,7 @@ CREATE TABLE IF NOT EXISTS deposits (
   utr_no TEXT,
   amount NUMERIC(12, 2),
   date_of_deposit DATE,
+  date_of_receipt DATE,
   depositor_name TEXT,
   purpose TEXT,
   mail_id TEXT,
@@ -37,6 +40,7 @@ CREATE TABLE IF NOT EXISTS deposits (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_deposits_batch_id ON deposits(batch_id);
 CREATE INDEX IF NOT EXISTS idx_deposits_receipt_no ON deposits(receipt_no);
 CREATE INDEX IF NOT EXISTS idx_deposits_utr_no ON deposits(utr_no);
 CREATE INDEX IF NOT EXISTS idx_deposits_hash ON deposits(record_hash);
@@ -44,7 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_deposits_normalized_data ON deposits USING GIN(no
 
 CREATE TABLE IF NOT EXISTS claims (
   id BIGSERIAL PRIMARY KEY,
-  deposit_id BIGINT NOT NULL UNIQUE REFERENCES deposits(id) ON DELETE CASCADE,
+  deposit_id BIGINT NOT NULL REFERENCES deposits(id) ON DELETE CASCADE,
   name_in_receipt TEXT NOT NULL,
   address TEXT NOT NULL,
   email TEXT NOT NULL,
@@ -57,6 +61,7 @@ CREATE TABLE IF NOT EXISTS claims (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_claims_deposit_id ON claims(deposit_id);
 CREATE INDEX IF NOT EXISTS idx_claims_status ON claims(status);
 CREATE INDEX IF NOT EXISTS idx_claims_created_at ON claims(created_at DESC);
 

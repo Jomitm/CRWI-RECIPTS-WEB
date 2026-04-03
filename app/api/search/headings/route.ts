@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getCurrentFields } from "@/lib/localStore";
-import { syncLiveSourceNow } from "@/lib/liveSourceSync";
 
 export const runtime = "nodejs";
 
@@ -58,12 +57,6 @@ function cleanAndOrderFields(fields: SearchField[]): SearchField[] {
 
 export async function GET() {
   try {
-    try {
-      await syncLiveSourceNow();
-    } catch {
-      // Continue using last successful dataset if live sync fails.
-    }
-
     const rawFields = await getCurrentFields(defaultFields);
     const fields = cleanAndOrderFields(rawFields);
     return NextResponse.json({ fields: fields.length > 0 ? fields : defaultFields });

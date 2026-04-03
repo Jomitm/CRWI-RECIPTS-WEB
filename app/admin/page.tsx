@@ -199,6 +199,15 @@ export default function AdminPage() {
     }
   }
 
+  function exportClaims(format: "csv" | "xlsx") {
+    const params = new URLSearchParams();
+    if (statusFilter) {
+      params.set("status", statusFilter);
+    }
+    params.set("format", format);
+    window.location.href = `/api/admin/claims/export?${params.toString()}`;
+  }
+
   async function reviewClaim(id: number, action: "approve" | "reject") {
     setLoading(true);
     setMessage("");
@@ -344,9 +353,17 @@ export default function AdminPage() {
             </select>
           </div>
           <div className="status-refresh">
-            <button type="button" className="secondary" onClick={() => void loadClaims()}>
-              Refresh
-            </button>
+            <div className="grid claim-actions">
+              <button type="button" className="secondary" onClick={() => void loadClaims()}>
+                Refresh
+              </button>
+              <button type="button" className="secondary" onClick={() => exportClaims("csv")}>
+                Export CSV
+              </button>
+              <button type="button" className="secondary" onClick={() => exportClaims("xlsx")}>
+                Export Excel
+              </button>
+            </div>
           </div>
         </div>
 

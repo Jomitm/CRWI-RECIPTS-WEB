@@ -172,7 +172,7 @@ export async function importDepositsFromBuffer(
     throw new Error("Only .xlsx, .xls, .xlsm, and .csv files are allowed");
   }
 
-  const persistFile = options?.persistFile ?? true;
+  const persistFile = options?.persistFile ?? false;
   let relativeSavedPath = options?.savedPathOverride ?? "";
 
   if (persistFile) {

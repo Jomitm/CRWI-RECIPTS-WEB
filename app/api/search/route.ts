@@ -3,7 +3,6 @@ import { z } from "zod";
 import { rateLimit } from "@/lib/rateLimit";
 import { maskEmail, maskPhone, normalizeHeading } from "@/lib/format";
 import { getClaimFlagsForDepositIds, searchDeposits } from "@/lib/localStore";
-import { syncLiveSourceNow } from "@/lib/liveSourceSync";
 
 export const runtime = "nodejs";
 
@@ -54,12 +53,6 @@ export async function POST(request: NextRequest) {
     const ip = request.headers.get("x-forwarded-for") ?? "unknown";
     if (!rateLimit(`search:${ip}`, 40, 60_000)) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-    }
-
-    try {
-      await syncLiveSourceNow();
-    } catch {
-      // Continue using last successful dataset if live sync fails.
     }
 
     const json = await request.json();
