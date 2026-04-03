@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claim Submission Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; }
+    h1 { margin-bottom: 8px; }
+    p { color: #444; }
+    form { display: grid; gap: 12px; margin-top: 16px; }
+    label { font-weight: 600; }
+    input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; background: #0b57d0; color: white; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    pre { background: #f7f7f7; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+    .note { font-size: 14px; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Submit Claim Test</h1>
+  <p>Use this page to test <code>/api/claims</code> and verify data goes to Google Sheets.</p>
+  <p class="note">Open this file from your running app at <code>/claim-test.html</code>.</p>
+
+  <form id="claimForm">
+    <div>
+      <label for="depositId">Deposit ID</label>
+      <input id="depositId" type="number" min="1" required />
+    </div>
+
+    <div>
+      <label for="nameInReceipt">Name In Receipt</label>
+      <input id="nameInReceipt" type="text" minlength="2" maxlength="150" required />
+    </div>
+
+    <div>
+      <label for="address">Address</label>
+      <input id="address" type="text" minlength="5" maxlength="300" required />
+    </div>
+
+    <div>
+      <label for="email">Email</label>
+      <input id="email" type="email" maxlength="150" required />
+    </div>
+
+    <div>
+      <label for="mobile">Mobile</label>
+      <input id="mobile" type="text" minlength="8" maxlength="20" required />
+    </div>
+
+    <button id="submitBtn" type="submit">Submit Claim</button>
+  </form>
+
+  <h3>Response</h3>
+  <pre id="result">No request sent yet.</pre>
+
+  <script>
+    const form = document.getElementById('claimForm');
+    const result = document.getElementById('result');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitBtn.disabled = true;
+      result.textContent = 'Submitting...';
+
+      const payload = {
+        depositId: Number(document.getElementById('depositId').value),
+        nameInReceipt: document.getElementById('nameInReceipt').value,
+        address: document.getElementById('address').value,
+        email: document.getElementById('email').value,
+        mobile: document.getElementById('mobile').value,
+        website: ''
+      };
+
+      try {
+        const response = await fetch('/api/claims', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        result.textContent = JSON.stringify({ status: response.status, ok: response.ok, data }, null, 2);
+      } catch (error) {
+        result.textContent = String(error);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

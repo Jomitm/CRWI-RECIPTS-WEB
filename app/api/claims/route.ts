@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimit } from "@/lib/rateLimit";
-import { createClaim } from "@/lib/localStore";
+import { createClaim } from "@/lib/googleClaimsStore";
 
 export const runtime = "nodejs";
 
 const claimSchema = z.object({
-  depositId: z.number().int().positive(),
-  nameInReceipt: z.string().min(2).max(150),
-  address: z.string().min(5).max(300),
-  email: z.string().email().max(150),
-  mobile: z.string().min(8).max(20),
+  depositId: z.coerce.number().int().positive(),
+  nameInReceipt: z.string().trim().min(2).max(150),
+  address: z.string().trim().min(5).max(300),
+  email: z.string().trim().email().max(150),
+  mobile: z.string().trim().min(8).max(20),
   website: z.string().optional()
 });
 
@@ -23,7 +23,8 @@ export async function POST(request: NextRequest) {
 
     const parsed = claimSchema.safeParse(await request.json());
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid claim payload" }, { status: 400 });
+      const detail = parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ");
+      return NextResponse.json({ error: `Invalid claim payload${detail ? ` (${detail})` : ""}` }, { status: 400 });
     }
 
     if ((parsed.data.website ?? "").trim().length > 0) {

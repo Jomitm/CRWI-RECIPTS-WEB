@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimit } from "@/lib/rateLimit";
 import { maskEmail, maskPhone, normalizeHeading } from "@/lib/format";
-import { getClaimFlagsForDepositIds, searchDeposits } from "@/lib/localStore";
+import { getClaimFlagsForDepositIds } from "@/lib/googleClaimsStore";
+import { searchDeposits } from "@/lib/localStore";
 
 export const runtime = "nodejs";
 

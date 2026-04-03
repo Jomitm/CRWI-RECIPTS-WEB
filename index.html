@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CREWI Claim Test (index.html)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 780px; margin: 30px auto; padding: 0 16px; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 16px; }
+    h1 { margin-top: 0; }
+    form { display: grid; gap: 10px; }
+    label { font-weight: 600; }
+    input { width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 8px; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; background: #0b57d0; color: #fff; cursor: pointer; }
+    .muted { color: #666; font-size: 14px; }
+    pre { background: #f7f7f7; border-radius: 8px; padding: 12px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Claim Submit Test (index.html)</h1>
+    <p class="muted">Run your backend first with <code>npm run dev</code>. This page sends data to <code>/api/claims</code>.</p>
+
+    <form id="claimForm">
+      <div>
+        <label for="baseUrl">Backend URL</label>
+        <input id="baseUrl" value="http://localhost:3000" required />
+      </div>
+
+      <div>
+        <label for="depositId">Deposit ID</label>
+        <input id="depositId" type="number" min="1" required />
+      </div>
+
+      <div>
+        <label for="nameInReceipt">Name In Receipt</label>
+        <input id="nameInReceipt" minlength="2" maxlength="150" required />
+      </div>
+
+      <div>
+        <label for="address">Address</label>
+        <input id="address" minlength="5" maxlength="300" required />
+      </div>
+
+      <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" maxlength="150" required />
+      </div>
+
+      <div>
+        <label for="mobile">Mobile</label>
+        <input id="mobile" minlength="8" maxlength="20" required />
+      </div>
+
+      <button id="submitBtn" type="submit">Submit Claim</button>
+    </form>
+
+    <h3>API Response</h3>
+    <pre id="result">No request sent yet.</pre>
+  </div>
+
+  <script>
+    const form = document.getElementById('claimForm');
+    const result = document.getElementById('result');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitBtn.disabled = true;
+      result.textContent = 'Submitting...';
+
+      const baseUrl = document.getElementById('baseUrl').value.trim().replace(/\/$/, '');
+      const url = `${baseUrl}/api/claims`;
+
+      const payload = {
+        depositId: Number(document.getElementById('depositId').value),
+        nameInReceipt: document.getElementById('nameInReceipt').value,
+        address: document.getElementById('address').value,
+        email: document.getElementById('email').value,
+        mobile: document.getElementById('mobile').value,
+        website: ''
+      };
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        result.textContent = JSON.stringify({ requestUrl: url, status: response.status, ok: response.ok, data }, null, 2);
+      } catch (err) {
+        result.textContent = String(err);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

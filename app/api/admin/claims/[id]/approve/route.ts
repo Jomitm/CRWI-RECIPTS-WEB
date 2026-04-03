@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
-import { reviewClaim } from "@/lib/localStore";
+import { reviewClaim } from "@/lib/googleClaimsStore";
 
 export const runtime = "nodejs";
 
@@ -39,3 +39,4 @@ export async function POST(request: NextRequest, context: { params: { id: string
     );
   }
 }
+

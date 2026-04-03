@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
-import { listClaims } from "@/lib/localStore";
+import { listClaims } from "@/lib/googleClaimsStore";
 
 export const runtime = "nodejs";
 
@@ -20,3 +20,4 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+

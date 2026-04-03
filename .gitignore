@@ -1,6 +1,25 @@
 node_modules
 .next
 .env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 *.log
+*.tsbuildinfo
+
+# local uploads/search cache
 assets/uploads/*
 !assets/uploads/.gitkeep
+assets/storage/*
+!assets/storage/.gitkeep
+
+# service account / cloud credentials
+crwi-recipt-web-*.json
+*service-account*.json
+*credentials*.json
+
+# legacy local data
+assets/data/*
+!assets/data/.gitkeep
+

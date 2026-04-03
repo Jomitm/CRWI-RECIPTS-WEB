@@ -11,6 +11,10 @@ function getPool(): Pool {
     throw new Error("DATABASE_URL is not set");
   }
 
+  if (connectionString.includes("@HOST:") || connectionString.includes("/DBNAME")) {
+    throw new Error("DATABASE_URL is still using placeholder values (HOST/DBNAME). Set a real PostgreSQL URL in .env.");
+  }
+
   pool = new Pool({ connectionString, ssl: { rejectUnauthorized: false } });
   return pool;
 }
@@ -72,24 +76,6 @@ async function ensureSchema(): Promise<void> {
       `CREATE INDEX IF NOT EXISTS idx_deposits_utr_no ON deposits(utr_no)`,
       `CREATE INDEX IF NOT EXISTS idx_deposits_hash ON deposits(record_hash)`,
       `CREATE INDEX IF NOT EXISTS idx_deposits_normalized_data ON deposits USING GIN(normalized_data)`,
-      `CREATE TABLE IF NOT EXISTS claims (
-        id BIGSERIAL PRIMARY KEY,
-        deposit_id BIGINT NOT NULL REFERENCES deposits(id) ON DELETE CASCADE,
-        name_in_receipt TEXT NOT NULL,
-        address TEXT NOT NULL,
-        email TEXT NOT NULL,
-        mobile TEXT NOT NULL,
-        status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')),
-        admin_remark TEXT,
-        reviewed_by_admin_id BIGINT REFERENCES admins(id),
-        reviewed_at TIMESTAMPTZ,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )`,
-      `ALTER TABLE claims DROP CONSTRAINT IF EXISTS claims_deposit_id_key`,
-      `CREATE INDEX IF NOT EXISTS idx_claims_deposit_id ON claims(deposit_id)`,
-      `CREATE INDEX IF NOT EXISTS idx_claims_status ON claims(status)`,
-      `CREATE INDEX IF NOT EXISTS idx_claims_created_at ON claims(created_at DESC)`,
       `CREATE TABLE IF NOT EXISTS audit_logs (
         id BIGSERIAL PRIMARY KEY,
         actor_type TEXT NOT NULL,

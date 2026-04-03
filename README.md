@@ -10,23 +10,25 @@ This project provides:
 
 ## Tech
 - Next.js 14 (App Router)
-- PostgreSQL (`pg`)
+- Local JSON file storage for upload/search data
+- Google Sheets API (service account) for claims
 - `xlsx` for Excel/CSV parsing
 
 ## Required Environment Variables
 Create `.env` from `.env.example` and set:
 - `ADMIN_PASSWORD`
-- `DATABASE_URL`
-
-Example `DATABASE_URL`:
-- `postgres://USER:PASSWORD@HOST:5432/DBNAME?sslmode=require`
+- `GOOGLE_SHEETS_SPREADSHEET_ID`
+- `GOOGLE_SERVICE_ACCOUNT_EMAIL`
+- `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
+- `GOOGLE_SHEETS_CLAIMS_TAB` (optional, default `Claims`)
 
 ## Setup
 1. `npm install`
 2. Copy env file:
    - `copy .env.example .env`
-3. Set `ADMIN_PASSWORD` and `DATABASE_URL`
-4. Run:
+3. Set all required env vars
+4. Share your Google Sheet with the service account email (Editor access)
+5. Run:
    - `npm run dev`
 
 ## Admin Access
@@ -35,10 +37,10 @@ Example `DATABASE_URL`:
 - Default password is `.` if not changed
 
 ## Data Behavior
-- Uploaded files are saved to `assets/uploads/`
-- Parsed rows, claims, and admin workflow data are stored in PostgreSQL
+- Uploaded files are saved to `assets/uploads/` (if persisted)
+- Current upload dataset for search is stored locally in `assets/storage/current-upload.json`
+- Claims and claim review workflow are stored in Google Sheets
 - On each upload, the new batch becomes the current searchable dataset
-- Claims history remains in DB
 
 ## Routes
 - Public: `/`
