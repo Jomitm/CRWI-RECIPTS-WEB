@@ -150,15 +150,43 @@ function matchesFilter(cellValue: string, field: string, queryValue: string): bo
   return cell.toLowerCase().includes(query.toLowerCase());
 }
 
+function candidateFields(field: string): string[] {
+  const f = field.trim().toLowerCase();
+
+  if (f === "date_of_deposit") {
+    return [
+      "date_of_deposit",
+      "date_of_deposit_cash_received",
+      "date_of_cash_received",
+      "cash_received_date",
+      "deposit_date"
+    ];
+  }
+
+  if (f === "date_of_receipt" || f === "receipt_date" || f === "recipt_date") {
+    return ["date_of_receipt", "receipt_date", "recipt_date"];
+  }
+
+  if (f === "name_as_per_banks_statement") {
+    return ["name_as_per_banks_statement", "name", "name_in_receipt", "name_in_recipt", "depositor_name"];
+  }
+
+  return [field];
+}
+
 export async function searchDeposits(filters: { field: string; value: string }[]): Promise<StoredDeposit[]> {
   const store = await readStore();
   const rows = store.deposits;
 
   const filtered = rows.filter((row) => {
     const normalized = row.normalizedData ?? {};
-    return filters.every((filterItem) =>
-      matchesFilter(String(normalized[filterItem.field] ?? ""), filterItem.field, filterItem.value)
-    );
+
+    return filters.every((filterItem) => {
+      const fieldsToTry = candidateFields(filterItem.field);
+      return fieldsToTry.some((field) =>
+        matchesFilter(String(normalized[field] ?? ""), filterItem.field, filterItem.value)
+      );
+    });
   });
 
   return filtered.slice(0, 20);
@@ -198,5 +226,3 @@ export async function updateLiveSourceStatus(_input: {
 }): Promise<void> {
   return;
 }
-
-
