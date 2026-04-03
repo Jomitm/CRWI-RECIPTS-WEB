@@ -1,0 +1,305 @@
+:root {
+  --bg: #f8f5ef;
+  --panel: #fffdf8;
+  --ink: #1f2a2b;
+  --muted: #6e7b7c;
+  --brand: #0f6a5b;
+  --accent: #d17c36;
+  --line: #d9d2c4;
+  --danger: #a9302e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 10% 0%, #fff4df 0%, var(--bg) 55%);
+  color: var(--ink);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 12px;
+}
+
+p {
+  color: var(--muted);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 8px 20px rgba(20, 34, 34, 0.05);
+}
+
+.card-dashed {
+  border-style: dashed;
+}
+
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 820px) {
+  .grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+input,
+select,
+textarea,
+button {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 13px;
+}
+
+button,
+.button-link {
+  cursor: pointer;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+button.secondary,
+.button-link.secondary {
+  background: #fff;
+  color: var(--brand);
+}
+
+button.warn {
+  background: var(--danger);
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  text-align: left;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge.pending {
+  background: #fff2d4;
+  color: #7a4b04;
+}
+
+.badge.approved {
+  background: #deffe7;
+  color: #155d31;
+}
+
+.badge.rejected {
+  background: #ffe5e3;
+  color: #79211e;
+}
+
+.message {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.message.error {
+  color: var(--danger);
+}
+
+.message.ok {
+  color: #155d31;
+}
+
+.page-root {
+  gap: 12px;
+}
+
+.section-chooser {
+  margin-top: 10px;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-title-row h2 {
+  margin-bottom: 0;
+}
+
+.results-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.results-table th,
+.results-table td {
+  font-size: clamp(10px, 0.9vw, 12px);
+  padding: 5px 4px;
+  line-height: 1.2;
+}
+
+.results-table .utr-col {
+  width: 110px;
+  max-width: 110px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.matching-records-card {
+  padding: 10px;
+}
+
+.matching-records-card h2 {
+  margin-bottom: 8px;
+}
+
+.matching-records-card .table-wrap {
+  margin-top: 4px;
+}
+
+.receipt-details-card {
+  padding: 10px;
+}
+
+.compact-form {
+  gap: 8px;
+}
+
+.compact-form label {
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.compact-form input,
+.compact-form textarea,
+.compact-form button {
+  font-size: 12px;
+  padding: 7px 8px;
+}
+
+.compact-form textarea {
+  min-height: 62px;
+}
+
+.compact-row {
+  gap: 8px;
+}
+
+.admin-main {
+  gap: 16px;
+}
+
+.admin-login-main {
+  gap: 16px;
+  max-width: 560px;
+}
+
+.actions-row {
+  margin-top: 6px;
+  max-width: 220px;
+}
+
+.actions-grid {
+  margin-top: 8px;
+}
+
+.upload-summary {
+  gap: 5px;
+}
+
+.upload-summary div {
+  overflow-wrap: anywhere;
+}
+
+.status-refresh {
+  align-self: end;
+}
+
+.table-top-gap {
+  margin-top: 10px;
+}
+
+.claim-actions {
+  gap: 6px;
+}
+
+@media (max-width: 1024px) {
+  main {
+    max-width: 100%;
+    padding: 16px 10px 64px;
+  }
+
+  .results-table th,
+  .results-table td {
+    font-size: 10px;
+    padding: 4px 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 11px;
+  }
+
+  .compact-form label {
+    font-size: 11px;
+  }
+
+  .compact-form input,
+  .compact-form textarea,
+  .compact-form button {
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+}
+
