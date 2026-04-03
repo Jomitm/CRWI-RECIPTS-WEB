@@ -51,7 +51,9 @@ export type ClaimSourceRow = {
   date_of_deposit: string | null;
 };
 
-const STORE_DIR = path.join(process.cwd(), "assets", "storage");
+const STORE_DIR =
+  process.env.LOCAL_STORE_DIR?.trim() ||
+  (process.env.VERCEL ? path.join("/tmp", "crewi-storage") : path.join(process.cwd(), "assets", "storage"));
 const STORE_FILE = path.join(STORE_DIR, "current-upload.json");
 
 async function ensureStoreDir(): Promise<void> {
@@ -196,3 +198,5 @@ export async function updateLiveSourceStatus(_input: {
 }): Promise<void> {
   return;
 }
+
+

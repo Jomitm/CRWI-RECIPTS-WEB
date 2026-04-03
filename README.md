@@ -38,7 +38,9 @@ Create `.env` from `.env.example` and set:
 
 ## Data Behavior
 - Uploaded files are saved to `assets/uploads/` (if persisted)
-- Current upload dataset for search is stored locally in `assets/storage/current-upload.json`
+- Current upload dataset for search is stored locally in `assets/storage/current-upload.json` (or `/tmp/crewi-storage/current-upload.json` on Vercel)
+- On Vercel/serverless, local storage uses `/tmp` and is ephemeral (can reset between invocations/redeploys).
+
 - Claims and claim review workflow are stored in Google Sheets
 - On each upload, the new batch becomes the current searchable dataset
 
@@ -63,3 +65,5 @@ Create `.env` from `.env.example` and set:
 - v1 excludes OTP and PDF generation.
 - Search results mask sensitive data before claim submission.
 - Basic in-memory rate limiting is included; replace with Redis for high-traffic production.
+
+
