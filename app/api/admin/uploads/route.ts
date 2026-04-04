@@ -18,8 +18,7 @@ export async function POST(request: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const result = await importDepositsFromBuffer(file.name, buffer, {
-      persistFile: false,
-      savedPathOverride: "local:current-batch"
+      persistFile: true
     });
     await clearLiveSource();
 
