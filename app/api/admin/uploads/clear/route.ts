@@ -6,8 +6,22 @@ import { clearCurrentUpload } from "@/lib/localStore";
 
 export const runtime = "nodejs";
 
-function isLocalUploadPath(savedPath: string): boolean {
-  return savedPath.startsWith("assets/uploads/");
+function resolveUploadTarget(savedPath: string): { target: string; root: string } | null {
+  if (savedPath.startsWith("assets/uploads/")) {
+    return {
+      target: path.resolve(process.cwd(), savedPath),
+      root: path.resolve(process.cwd(), "assets", "uploads")
+    };
+  }
+
+  if (savedPath.startsWith("tmp/crewi-uploads/")) {
+    return {
+      target: path.resolve("/", savedPath),
+      root: path.resolve("/tmp", "crewi-uploads")
+    };
+  }
+
+  return null;
 }
 
 export async function POST(request: NextRequest) {
@@ -16,11 +30,10 @@ export async function POST(request: NextRequest) {
 
     const previous = await clearCurrentUpload();
 
-    if (previous?.savedPath && isLocalUploadPath(previous.savedPath)) {
-      const uploadRoot = path.resolve(process.cwd(), "assets", "uploads");
-      const target = path.resolve(process.cwd(), previous.savedPath);
-      if (target.startsWith(uploadRoot)) {
-        await unlink(target).catch(() => {
+    if (previous?.savedPath) {
+      const resolved = resolveUploadTarget(previous.savedPath);
+      if (resolved && resolved.target.startsWith(resolved.root)) {
+        await unlink(resolved.target).catch(() => {
           // Ignore if already deleted or unavailable.
         });
       }

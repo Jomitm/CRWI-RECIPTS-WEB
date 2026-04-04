@@ -6,6 +6,11 @@ import { normalizeCell, normalizeHeading } from "@/lib/format";
 import { replaceCurrentUpload, type StoredDeposit } from "@/lib/localStore";
 
 const ALLOWED_EXTENSIONS = new Set([".xlsx", ".xls", ".xlsm", ".csv"]);
+const LOCAL_UPLOAD_PREFIX = "assets/uploads";
+const TMP_UPLOAD_PREFIX = "tmp/crewi-uploads";
+const UPLOADS_DIR =
+  process.env.UPLOADS_DIR?.trim() ||
+  (process.env.VERCEL ? path.join("/tmp", "crewi-uploads") : path.join(process.cwd(), "assets", "uploads"));
 
 function pickFirst(values: Record<string, string>, keys: string[]): string | null {
   for (const key of keys) {
@@ -72,17 +77,7 @@ type ParsedDepositData = {
   rowCount: number;
 };
 
-function parseWorkbook(buffer: Buffer): ParsedDepositData {
-  const workbook = XLSX.read(buffer, { type: "buffer" });
-  const firstSheet = workbook.SheetNames[0];
-  if (!firstSheet) throw new Error("No worksheet found");
-
-  const sheet = workbook.Sheets[firstSheet];
-  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-    defval: "",
-    raw: false
-  });
-
+function parseRows(rows: Record<string, unknown>[]): ParsedDepositData {
   if (rows.length === 0) throw new Error("No data rows found");
 
   const headings = Object.keys(rows[0]).map((value) => String(value).trim());
@@ -163,29 +158,42 @@ function parseWorkbook(buffer: Buffer): ParsedDepositData {
   };
 }
 
-export async function importDepositsFromBuffer(
+function parseWorkbook(buffer: Buffer): ParsedDepositData {
+  const workbook = XLSX.read(buffer, { type: "buffer" });
+  const firstSheet = workbook.SheetNames[0];
+  if (!firstSheet) throw new Error("No worksheet found");
+
+  const sheet = workbook.Sheets[firstSheet];
+  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
+    defval: "",
+    raw: false
+  });
+
+  return parseRows(rows);
+}
+
+async function persistFileIfEnabled(
   fileName: string,
   buffer: Buffer,
   options?: { persistFile?: boolean; savedPathOverride?: string }
-) {
-  if (!isSupportedImportFile(fileName)) {
-    throw new Error("Only .xlsx, .xls, .xlsm, and .csv files are allowed");
-  }
-
+): Promise<string> {
   const persistFile = options?.persistFile ?? false;
   let relativeSavedPath = options?.savedPathOverride ?? "";
 
-  if (persistFile) {
-    const uploadsDir = path.join(process.cwd(), "assets", "uploads");
-    await mkdir(uploadsDir, { recursive: true });
+  if (!persistFile) return relativeSavedPath;
 
-    const safeName = `${Date.now()}-${randomUUID()}-${sanitizeFilename(fileName)}`;
-    const absoluteSavedPath = path.join(uploadsDir, safeName);
-    relativeSavedPath = path.join("assets", "uploads", safeName).replace(/\\/g, "/");
-    await writeFile(absoluteSavedPath, buffer);
-  }
+  await mkdir(UPLOADS_DIR, { recursive: true });
 
-  const parsed = parseWorkbook(buffer);
+  const safeName = `${Date.now()}-${randomUUID()}-${sanitizeFilename(fileName)}`;
+  const absoluteSavedPath = path.join(UPLOADS_DIR, safeName);
+  const pathPrefix = process.env.VERCEL ? TMP_UPLOAD_PREFIX : LOCAL_UPLOAD_PREFIX;
+  relativeSavedPath = path.join(pathPrefix, safeName).replace(/\\/g, "/");
+  await writeFile(absoluteSavedPath, buffer);
+
+  return relativeSavedPath;
+}
+
+async function persistParsedImport(fileName: string, parsed: ParsedDepositData, savedPath: string) {
   const uploadedAt = new Date().toISOString();
   const batchId = randomUUID();
 
@@ -193,7 +201,7 @@ export async function importDepositsFromBuffer(
     batch: {
       id: batchId,
       filename: fileName,
-      savedPath: relativeSavedPath,
+      savedPath,
       headings: parsed.headings,
       normalizedMap: parsed.normalizedMap,
       rowCount: parsed.rowCount,
@@ -206,7 +214,31 @@ export async function importDepositsFromBuffer(
     batchId,
     rowsImported: parsed.rowCount,
     fileName,
-    savedFile: relativeSavedPath,
+    savedFile: savedPath,
     uploadedAt
   };
+}
+
+export async function importDepositsFromBuffer(
+  fileName: string,
+  buffer: Buffer,
+  options?: { persistFile?: boolean; savedPathOverride?: string }
+) {
+  if (!isSupportedImportFile(fileName)) {
+    throw new Error("Only .xlsx, .xls, .xlsm, and .csv files are allowed");
+  }
+
+  const savedPath = await persistFileIfEnabled(fileName, buffer, options);
+  const parsed = parseWorkbook(buffer);
+  return persistParsedImport(fileName, parsed, savedPath);
+}
+
+export async function importDepositsFromRows(
+  rows: Record<string, unknown>[],
+  options?: { fileName?: string; savedPathOverride?: string }
+) {
+  const parsed = parseRows(rows);
+  const fileName = options?.fileName ?? "pasted-data.tsv";
+  const savedPath = options?.savedPathOverride ?? "manual:paste";
+  return persistParsedImport(fileName, parsed, savedPath);
 }

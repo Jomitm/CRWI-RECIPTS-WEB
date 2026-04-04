@@ -38,6 +38,9 @@ export default function AdminPage() {
   const [messageType, setMessageType] = useState<"ok" | "error">("ok");
   const [remarks, setRemarks] = useState<Record<number, string>>({});
   const [currentUpload, setCurrentUpload] = useState<CurrentUpload | null>(null);
+  const [pastedText, setPastedText] = useState("");
+  const [pastedRowsCount, setPastedRowsCount] = useState(0);
+  const [pasteLoading, setPasteLoading] = useState(false);
 
   const checkSession = useCallback(async () => {
     try {
@@ -175,6 +178,104 @@ export default function AdminPage() {
     }
   }
 
+  function parsePastedRows(input: string): Record<string, string>[] {
+    const trimmed = input.trim();
+    if (!trimmed) return [];
+
+    const lines = trimmed
+      .split(/\r?\n/)
+      .map((line) => line.trimEnd())
+      .filter((line) => line.length > 0);
+
+    if (lines.length < 2) {
+      throw new Error("Paste must include a header row and at least one data row.");
+    }
+
+    const delimiter = lines[0].includes("\t") ? "\t" : ",";
+    const headers = lines[0].split(delimiter).map((value) => value.trim());
+
+    if (headers.every((header) => !header)) {
+      throw new Error("Header row is empty.");
+    }
+
+    return lines.slice(1).map((line) => {
+      const cells = line.split(delimiter);
+      const row: Record<string, string> = {};
+
+      headers.forEach((header, index) => {
+        const key = header || `column_${index + 1}`;
+        row[key] = (cells[index] ?? "").trim();
+      });
+
+      return row;
+    });
+  }
+
+  async function importPastedData(event: FormEvent) {
+    event.preventDefault();
+
+    setMessage("");
+    setMessageType("ok");
+
+    let rows: Record<string, string>[] = [];
+    try {
+      rows = parsePastedRows(pastedText);
+    } catch (error) {
+      setMessageType("error");
+      setMessage(error instanceof Error ? error.message : "Invalid pasted data");
+      return;
+    }
+
+    if (rows.length === 0) {
+      setMessageType("error");
+      setMessage("Paste table data first.");
+      return;
+    }
+
+    setPasteLoading(true);
+
+    try {
+      const response = await fetch("/api/admin/uploads/paste", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fileName: "pasted-data.tsv",
+          rows
+        })
+      });
+
+      const data = (await response.json()) as {
+        rowsImported?: number;
+        fileName?: string;
+        savedFile?: string;
+        uploadedAt?: string;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(data.error ?? "Paste import failed");
+      }
+
+      setCurrentUpload({
+        filename: data.fileName ?? "pasted-data.tsv",
+        savedPath: data.savedFile ?? "manual:paste",
+        rowCount: data.rowsImported ?? rows.length,
+        uploadedAt: data.uploadedAt ?? new Date().toISOString()
+      });
+
+      setMessageType("ok");
+      setMessage(`Imported pasted data. Rows: ${data.rowsImported ?? rows.length}`);
+      setPastedText("");
+      setPastedRowsCount(0);
+      await checkSession();
+      await loadClaims();
+    } catch (error) {
+      setMessageType("error");
+      setMessage(error instanceof Error ? error.message : "Paste import failed");
+    } finally {
+      setPasteLoading(false);
+    }
+  }
   async function removeUploadedData() {
     setLoading(true);
     setMessage("");
@@ -436,6 +537,34 @@ export default function AdminPage() {
           </table>
         </div>
       </section>
+
+      <section className="card">
+        <h2>Paste Excel Data</h2>
+        <p>Paste directly from Excel (header row + data rows), then import without uploading a file.</p>
+        <form className="grid" onSubmit={importPastedData}>
+          <label htmlFor="pasted-table-data">Paste tabular data</label>
+          <textarea
+            id="pasted-table-data"
+            value={pastedText}
+            onChange={(event) => {
+              const next = event.target.value;
+              setPastedText(next);
+              try {
+                setPastedRowsCount(parsePastedRows(next).length);
+              } catch {
+                setPastedRowsCount(0);
+              }
+            }}
+            placeholder="Paste from Excel here (Ctrl+V)"
+            rows={8}
+          />
+          <div>Detected rows: {pastedRowsCount}</div>
+          <button type="submit" disabled={loading || pasteLoading}>
+            {pasteLoading ? "Importing..." : "Import Pasted Data"}
+          </button>
+        </form>
+      </section>
     </main>
   );
 }
+
